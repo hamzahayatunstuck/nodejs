@@ -1,52 +1,37 @@
 const express = require("express");
-const requireApiKey = require("../middleware/auth");
+const { verifyToken, requireAdmin } = require("../middleware/auth");
 
 const router = express.Router();
 
-const users = [
-  { id: 1, name: "John" },
-  { id: 2, name: "Jane" },
-  { id: 3, name: "Jim" },
-];
-
-router.get("/", (req, res) => {
+// GET /api/users/profile
+// Any logged-in user can access this
+router.get("/profile", verifyToken, (req, res) => {
   res.json({
-    concept: "Folder-based routing with express.Router()",
-    count: users.length,
-    users,
+    message: "Here is your profile.",
+    user: req.user,
   });
 });
 
-router.get("/:id", (req, res) => {
-  const user = users.find((item) => item.id === Number(req.params.id));
-
-  if (!user) {
-    return res.status(404).json({ error: "User not found" });
-  }
-
-  res.json(user);
+// GET /api/users/all
+// Only admins can access this
+router.get("/all", verifyToken, requireAdmin, (req, res) => {
+  res.json({
+    message: "List of all users (admin only).",
+    users: [
+      { id: 1, name: "Alice", role: "admin" },
+      { id: 2, name: "Bob", role: "user" },
+      { id: 3, name: "Charlie", role: "user" },
+    ],
+  });
 });
 
-router.post("/", requireApiKey, (req, res) => {
-  const newUser = {
-    id: users.length + 1,
-    name: req.body.name,
-  };
-
-  users.push(newUser);
-  res.status(201).json(newUser);
-});
-
-router.delete("/:id", requireApiKey, (req, res) => {
-  const id = Number(req.params.id);
-  const index = users.findIndex((item) => item.id === id);
-
-  if (index === -1) {
-    return res.status(404).json({ error: "User not found" });
-  }
-
-  const [removed] = users.splice(index, 1);
-  res.json({ message: "User deleted", user: removed });
+// GET /api/users/dashboard
+// Any logged-in user can access this
+router.get("/dashboard", verifyToken, (req, res) => {
+  res.json({
+    message: `Welcome to your dashboard, ${req.user.name}!`,
+    role: req.user.role,
+  });
 });
 
 module.exports = router;
