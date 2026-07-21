@@ -1,12 +1,9 @@
 const express = require("express");
-const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 const { JWT_SECRET } = require("../middleware/auth");
 
 const router = express.Router();
-
-// In-memory "database" — in a real app, use MongoDB/PostgreSQL etc.
-const users = [];
 
 // POST /api/auth/register
 // Creates a new user account
@@ -17,29 +14,31 @@ router.post("/register", async (req, res) => {
     return res.status(400).json({ message: "Name, email, and password are required." });
   }
 
-  // Check if email is already taken
-  const existingUser = users.find((u) => u.email === email);
-  if (existingUser) {
-    return res.status(409).json({ message: "Email is already registered." });
+  try {
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(409).json({ message: "Email is already registered." });
+    }
+
+    const newUser = await User.create({
+      name,
+      email,
+      password,
+      role: role === "admin" ? "admin" : "user",
+    });
+
+    res.status(201).json({
+      message: "User registered successfully.",
+      user: {
+        id: newUser._id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Server error.", error: err.message });
   }
-
-  // Hash the password before storing it
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  const newUser = {
-    id: users.length + 1,
-    name,
-    email,
-    password: hashedPassword,
-    role: role === "admin" ? "admin" : "user", // default role is "user"
-  };
-
-  users.push(newUser);
-
-  res.status(201).json({
-    message: "User registered successfully.",
-    user: { id: newUser.id, name: newUser.name, email: newUser.email, role: newUser.role },
-  });
 });
 
 // POST /api/auth/login
@@ -51,31 +50,31 @@ router.post("/login", async (req, res) => {
     return res.status(400).json({ message: "Email and password are required." });
   }
 
-  // // Find the user by email
-  const user = users.find((u) => u.email === email);
-  console.log(user)
+  try {
+    const user = await User.findOne({ email });
 
-  if (!user) {
-    return res.status(401).json({ message: "Invalid email or password." });
+    if (!user) {
+      return res.status(401).json({ message: "Invalid email or password." });
+    }
+
+    const isPasswordValid = await user.comparePassword(password);
+    if (!isPasswordValid) {
+      return res.status(401).json({ message: "Invalid email or password." });
+    }
+
+    const token = jwt.sign(
+      { id: user._id, name: user.name, email: user.email, role: user.role },
+      JWT_SECRET,
+      { expiresIn: "1h" }
+    );
+
+    res.json({
+      message: "Login successful.",
+      token,
+    });
+  } catch (err) {
+    res.status(500).json({ message: "Server error.", error: err.message });
   }
-
-  // // Compare the provided password with the stored hash
-  const isPasswordValid = await bcrypt.compare(password, user.password);
-  if (!isPasswordValid) {
-    return res.status(401).json({ message: "Invalid email or password." });
-  }
-
-  // // Create a JWT token that expires in 1 hour
-  const token = jwt.sign(
-    { id: user.id, name: user.name, email: user.email, role: user.role },
-    JWT_SECRET,
-    { expiresIn: "1h" }
-  );
-
-  res.json({
-    message: "Login successful.",
-    token,
-  });
 });
 
 module.exports = router;

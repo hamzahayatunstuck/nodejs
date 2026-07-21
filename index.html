@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MongoDB Complete Reference Guide</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      color: #1a202c;
+      line-height: 1.7;
+    }
+
+    /* ── Print / PDF styles ── */
+    @media print {
+      body { background: white; }
+      .download-btn { display: none !important; }
+      .toc-sidebar { display: none !important; }
+      .main-content { margin-left: 0 !important; }
+      section { page-break-inside: avoid; }
+      h2 { page-break-before: always; }
+      h2:first-of-type { page-break-before: avoid; }
+      pre { white-space: pre-wrap; word-break: break-word; }
+    }
+
+    /* ── Download button ── */
+    .download-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9999;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(16,185,129,0.4);
+      transition: all 0.3s ease;
+      letter-spacing: 0.5px;
+    }
+    .download-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(16,185,129,0.5);
+    }
+
+    /* ── Hero Banner ── */
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: white;
+      padding: 60px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: rgba(16,185,129,0.08);
+      border-radius: 50%;
+      top: -200px; right: -100px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(16,185,129,0.2);
+      border: 1px solid rgba(16,185,129,0.5);
+      color: #10b981;
+      padding: 6px 18px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: 52px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, #ffffff, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 18px;
+      color: #94a3b8;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .hero-tags {
+      margin-top: 30px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .hero-tags span {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #cbd5e1;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    /* ── Layout ── */
+    .layout { display: flex; }
+
+    .toc-sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: #1a1a2e;
+      color: #94a3b8;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      overflow-y: auto;
+      padding: 24px 0;
+    }
+    .toc-sidebar h3 {
+      color: #10b981;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 0 20px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 8px;
+    }
+    .toc-sidebar a {
+      display: block;
+      padding: 7px 20px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 13px;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+    }
+    .toc-sidebar a:hover {
+      color: #10b981;
+      background: rgba(16,185,129,0.07);
+      border-left-color: #10b981;
+    }
+    .toc-num {
+      color: #4b5563;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      max-width: 900px;
+    }
+
+    /* ── Section cards ── */
+    section {
+      background: white;
+      border-radius: 16px;
+      padding: 36px;
+      margin-bottom: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+      border: 1px solid #e2e8f0;
+    }
+
+    h2 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 3px solid #10b981;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    h2 .sec-num {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      min-width: 32px;
+      text-align: center;
+    }
+
+    h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e3a5f;
+      margin: 24px 0 10px;
+      padding-left: 12px;
+      border-left: 4px solid #10b981;
+    }
+
+    h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #374151;
+      margin: 16px 0 6px;
+    }
+
+    p { margin-bottom: 12px; color: #374151; }
+
+    /* ── Code blocks ── */
+    pre {
+      background: #0d1117;
+      color: #e6edf3;
+      border-radius: 12px;
+      padding: 20px;
+      overflow-x: auto;
+      margin: 14px 0;
+      font-size: 13.5px;
+      line-height: 1.7;
+      border: 1px solid #30363d;
+      position: relative;
+    }
+    pre .comment { color: #8b949e; }
+    pre .keyword { color: #ff7b72; }
+    pre .string { color: #a5d6ff; }
+    pre .number { color: #79c0ff; }
+    pre .func { color: #d2a8ff; }
+    pre .prop { color: #ffa657; }
+
+    code {
+      background: #e8f5e9;
+      color: #166534;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-family: 'Courier New', monospace;
+      font-weight: 600;
+    }
+
+    /* ── Info boxes ── */
+    .info-box {
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    .info-box.tip {
+      background: #ecfdf5;
+      border-left: 4px solid #10b981;
+      color: #065f46;
+    }
+    .info-box.warning {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      color: #92400e;
+    }
+    .info-box.note {
+      background: #eff6ff;
+      border-left: 4px solid #3b82f6;
+      color: #1e40af;
+    }
+    .info-box strong { display: block; margin-bottom: 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ── Comparison table ── */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+    .compare-table th {
+      background: linear-gradient(135deg, #1e3a5f, #0f3460);
+      color: white;
+      padding: 14px 16px;
+      text-align: left;
+      font-weight: 700;
+    }
+    .compare-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .compare-table tr:nth-child(even) td { background: #f8fafc; }
+    .compare-table tr:last-child td { border-bottom: none; }
+
+    /* ── Feature grid ── */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .feature-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .feature-card h4 { color: #10b981; margin-bottom: 6px; font-size: 14px; }
+    .feature-card p { font-size: 13px; color: #4b5563; margin: 0; }
+
+    /* ── Pipeline diagram ── */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .pipe-stage {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pipe-arrow {
+      color: #10b981;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* ── Tag list ── */
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .tag {
+      background: #e8f5e9;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-family: 'Courier New', monospace;
+      font-weight: 600;
+    }
+    .tag.blue {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+    .tag.orange {
+      background: #fff7ed;
+      color: #c2410c;
+      border-color: #fed7aa;
+    }
+    .tag.purple {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: #ddd6fe;
+    }
+
+    /* ── Pros/Cons ── */
+    .pro-con {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 14px 0;
+    }
+    .pros, .cons {
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .pros { background: #ecfdf5; border: 1px solid #a7f3d0; }
+    .cons { background: #fff1f2; border: 1px solid #fecdd3; }
+    .pros h4 { color: #059669; margin-bottom: 8px; }
+    .cons h4 { color: #e11d48; margin-bottom: 8px; }
+    .pros li, .cons li { font-size: 13px; margin-left: 18px; margin-bottom: 5px; color: #374151; }
+
+    ul { padding-left: 20px; margin-bottom: 10px; }
+    li { margin-bottom: 6px; }
+
+    /* ── Scroll to top ── */
+    .scroll-top {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: #10b981;
+      color: white;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16,185,129,0.4);
+      transition: all 0.3s;
+    }
+    .scroll-top:hover { transform: translateY(-3px); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 40px;
+      color: #94a3b8;
+      font-size: 14px;
+      background: #1a1a2e;
+      color: #64748b;
+    }
+    footer strong { color: #10b981; }
+  </style>
+</head>
+<body>
+
+<button class="download-btn" onclick="window.print()">⬇ Download as PDF</button>
+<button class="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge">Complete Reference Guide</div>
+  <h1>MongoDB Mastery</h1>
+  <p>From SQL vs NoSQL basics to advanced sharding, aggregation, indexing, and Mongoose integration — everything in one place.</p>
+  <div class="hero-tags">
+    <span>Beginner Friendly</span>
+    <span>Code Examples</span>
+    <span>Node.js / Mongoose</span>
+    <span>Best Practices</span>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- TOC Sidebar -->
+  <nav class="toc-sidebar">
+    <h3>Contents</h3>
+    <a href="#s1"><span class="toc-num">1.</span> SQL vs NoSQL</a>
+    <a href="#s2"><span class="toc-num">2.</span> Normalization</a>
+    <a href="#s3"><span class="toc-num">3.</span> What is MongoDB?</a>
+    <a href="#s4"><span class="toc-num">4.</span> Architecture &amp; Editions</a>
+    <a href="#s5"><span class="toc-num">5.</span> Install &amp; Connect</a>
+    <a href="#s6"><span class="toc-num">6.</span> Core Concepts</a>
+    <a href="#s7"><span class="toc-num">7.</span> CRUD Operations</a>
+    <a href="#s8"><span class="toc-num">8.</span> Query Operators</a>
+    <a href="#s9"><span class="toc-num">9.</span> Cursor Methods</a>
+    <a href="#s10"><span class="toc-num">10.</span> Projection &amp; Sort</a>
+    <a href="#s11"><span class="toc-num">11.</span> Embedded &amp; Arrays</a>
+    <a href="#s12"><span class="toc-num">12.</span> Aggregation</a>
+    <a href="#s13"><span class="toc-num">13.</span> Indexing</a>
+    <a href="#s14"><span class="toc-num">14.</span> Text &amp; Geo Search</a>
+    <a href="#s15"><span class="toc-num">15.</span> Relationships</a>
+    <a href="#s16"><span class="toc-num">16.</span> Transactions</a>
+    <a href="#s17"><span class="toc-num">17.</span> Schema Validation</a>
+    <a href="#s18"><span class="toc-num">18.</span> Data Types &amp; ObjectId</a>
+    <a href="#s19"><span class="toc-num">19.</span> Replication</a>
+    <a href="#s20"><span class="toc-num">20.</span> Sharding</a>
+    <a href="#s21"><span class="toc-num">21.</span> Backup &amp; Restore</a>
+    <a href="#s22"><span class="toc-num">22.</span> Security</a>
+    <a href="#s23"><span class="toc-num">23.</span> Performance</a>
+    <a href="#s24"><span class="toc-num">24.</span> Compass &amp; Atlas</a>
+    <a href="#s25"><span class="toc-num">25.</span> MongoDB + Node.js</a>
+    <a href="#s26"><span class="toc-num">26.</span> Mongoose (Full)</a>
+    <a href="#s27"><span class="toc-num">27.</span> Advanced Features</a>
+    <a href="#s28"><span class="toc-num">28.</span> Commands &amp; Tips</a>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- ── SECTION 1 ── -->
+    <section id="s1">
+      <h2><span class="sec-num">1</span> SQL vs NoSQL Databases</h2>
+
+      <h3>What is SQL?</h3>
+      <p>SQL (Structured Query Language) databases store data in <strong>tables with rows and columns</strong>, like a spreadsheet. Every row follows a strict, fixed schema. Examples: MySQL, PostgreSQL, SQLite, Microsoft SQL Server.</p>
+
+      <h3>What is NoSQL?</h3>
+      <p>NoSQL ("Not Only SQL") databases store data in flexible formats — documents, key-value pairs, graphs, or wide columns. They scale horizontally and handle unstructured/semi-structured data easily. Examples: MongoDB, Redis, Cassandra, DynamoDB.</p>
+
+      <table class="compare-table">
+        <tr>
+          <th>Feature</th>
+          <th>SQL (Relational)</th>
+          <th>NoSQL (MongoDB)</th>
+        </tr>
+        <tr><td>Data Format</td><td>Tables (rows &amp; columns)</td><td>JSON-like Documents</td></tr>
+        <tr><td>Schema</td><td>Fixed / Rigid</td><td>Flexible / Dynamic</td></tr>
+        <tr><td>Scaling</td><td>Vertical (bigger server)</td><td>Horizontal (more servers)</td></tr>
+        <tr><td>Relationships</td><td>Foreign Keys / JOINs</td><td>Embedding or $lookup</td></tr>
+        <tr><td>Transactions</td><td>ACID by default</td><td>ACID (from v4.0+)</td></tr>
+        <tr><td>Query Language</td><td>SQL</td><td>MQL (MongoDB Query Language)</td></tr>
+        <tr><td>Best For</td><td>Structured, relational data</td><td>Flexible, high-volume data</td></tr>
+        <tr><td>Examples</td><td>MySQL, PostgreSQL</td><td>MongoDB, CouchDB</td></tr>
+      </table>
+
+      <div class="info-box tip">
+        <strong>💡 Simple Rule</strong>
+        Use SQL when your data has clear relationships and you need complex joins. Use NoSQL (MongoDB) when your data is flexible, changes often, or needs to scale massively.
+      </div>
+    </section>
+
+    <!-- ── SECTION 2 ── -->
+    <section id="s2">
+      <h2><span class="sec-num">2</span> Normalization &amp; Denormalization</h2>
+
+      <h3>Normalization (SQL concept)</h3>
+      <p>Normalization is the process of organizing data to <strong>reduce redundancy</strong> by splitting data into multiple related tables.</p>
+
+      <h4>Example — Normalized:</h4>
+      <pre><span class="comment">-- Users table</span>
+users: { id: 1, name: "Ali", email: "ali@gmail.com" }
+
+<span class="comment">-- Orders table (references user)</span>
+orders: { id: 101, userId: 1, product: "Laptop", price: 1200 }</pre>
+
+      <p>The user's data lives in one place. No duplication. If Ali changes his email, you update one row.</p>
+
+      <h3>Denormalization (MongoDB friendly)</h3>
+      <p>Denormalization means <strong>embedding related data together</strong> to avoid joins. MongoDB encourages this for performance.</p>
+
+      <h4>Example — Denormalized (MongoDB):</h4>
+      <pre>{
+  <span class="prop">"name"</span>: <span class="string">"Ali"</span>,
+  <span class="prop">"email"</span>: <span class="string">"ali@gmail.com"</span>,
+  <span class="prop">"orders"</span>: [
+    { <span class="prop">"product"</span>: <span class="string">"Laptop"</span>, <span class="prop">"price"</span>: <span class="number">1200</span> },
+    { <span class="prop">"product"</span>: <span class="string">"Mouse"</span>,  <span class="prop">"price"</span>: <span class="number">25</span> }
+  ]
+}</pre>
+
+      <div class="pro-con">
+        <div class="pros">
+          <h4>✅ Normalization Pros</h4>
+          <ul>
+            <li>No duplicate data</li>
+            <li>Easy to update in one place</li>
+            <li>Data integrity</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>⚠️ Normalization Cons</h4>
+          <ul>
+            <li>Requires many JOINs</li>
+            <li>Slower reads at scale</li>
+            <li>Complex queries</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pro-con">
+        <div class="pros">
+          <h4>✅ Denormalization Pros</h4>
+          <ul>
+            <li>Faster reads (all data in one go)</li>
+            <li>Simpler queries</li>
+            <li>Natural for MongoDB</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>⚠️ Denormalization Cons</h4>
+          <ul>
+            <li>Duplicate data</li>
+            <li>Harder to update across docs</li>
+            <li>Larger document size</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SECTION 3 ── -->
+    <section id="s3">
+      <h2><span class="sec-num">3</span> What is MongoDB?</h2>
+      <p>MongoDB is a <strong>free, open-source NoSQL database</strong> released in 2009 by MongoDB Inc. It stores data as <strong>JSON-like documents</strong> (called BSON internally), making it natural for JavaScript developers.</p>
+
+      <div class="feature-grid">
+        <div class="feature-card">
+          <h4>🗂 Document Database</h4>
+          <p>Data is stored as flexible JSON documents — no fixed columns required.</p>
+        </div>
+        <div class="feature-card">
+          <h4>⚡ High Performance</h4>
+          <p>Indexes, in-memory processing, and horizontal scaling make it very fast.</p>
+        </div>
+        <div class="feature-card">
+          <h4>🔄 Schema Flexibility</h4>
+          <p>Documents in the same collection can have different fields — great for evolving apps.</p>
+        </div>
+        <div class="feature-card">
+          <h4>🌐 Horizontal Scaling</h4>
+          <p>Sharding distributes data across multiple machines as your data grows.</p>
+        </div>
+        <div class="feature-card">
+          <h4>🔎 Rich Queries</h4>
+          <p>Powerful query language with operators, aggregation pipelines, and full-text search.</p>
+        </div>
+        <div class="feature-card">
+          <h4>🔗 Native JSON</h4>
+          <p>Works seamlessly with JavaScript / Node.js — same format from DB to frontend.</p>
+        </div>
+      </div>
+
+      <h3>Advantages &amp; Disadvantages</h3>
+      <div class="pro-con">
+        <div class="pros">
+          <h4>✅ Advantages</h4>
+          <ul>
+            <li>Flexible, schema-less data model</li>
+            <li>Horizontally scalable (sharding)</li>
+            <li>Fast for read-heavy workloads</li>
+            <li>JSON-native — perfect for APIs</li>
+            <li>Rich aggregation framework</li>
+            <li>Built-in replication &amp; failover</li>
+            <li>Free Community Edition</li>
+          </ul>
+        </div>
+        <div class="cons">
+          <h4>⚠️ Disadvantages</h4>
+          <ul>
+            <li>No multi-document JOIN by default</li>
+            <li>16 MB document size limit</li>
+            <li>Potential data duplication</li>
+            <li>Not ideal for complex transactions</li>
+            <li>Less mature than SQL (historically)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── SECTION 4 ── -->
+    <section id="s4">
+      <h2><span class="sec-num">4</span> MongoDB Architecture &amp; Editions</h2>
+
+      <h3>Architecture</h3>
+      <p>MongoDB uses a layered architecture: your application talks to <code>mongod</code> (the MongoDB daemon), which manages data files on disk. Data is organized as <strong>Databases → Collections → Documents</strong>.</p>
+
+      <pre>Your App (Node.js)
+      ↓
+Mongoose / MongoClient
+      ↓
+mongod (MongoDB Server)
+      ↓
+Storage Engine (WiredTiger)
+      ↓
+Data Files on Disk</pre>
+
+      <h3>Three Editions</h3>
+      <table class="compare-table">
+        <tr><th>Edition</th><th>Cost</th><th>Best For</th></tr>
+        <tr><td><strong>Community</strong></td><td>Free</td><td>Learning, small projects, open-source apps</td></tr>
+        <tr><td><strong>Enterprise</strong></td><td>Paid</td><td>Large companies needing encryption, auditing, LDAP</td></tr>
+        <tr><td><strong>Atlas</strong></td><td>Free tier + Paid</td><td>Cloud-hosted managed MongoDB — no server setup needed</td></tr>
+      </table>
+
+      <div class="info-box tip">
+        <strong>💡 Beginner Recommendation</strong>
+        Start with <strong>MongoDB Atlas free tier</strong> — no installation needed, just sign up and get a cloud database in 5 minutes!
+      </div>
+    </section>
+
+    <!-- ── SECTION 5 ── -->
+    <section id="s5">
+      <h2><span class="sec-num">5</span> Install &amp; Connect to MongoDB</h2>
+
+      <h3>Install MongoDB (Mac)</h3>
+      <pre><span class="comment"># Using Homebrew</span>
+brew tap mongodb/brew
+brew install mongodb-community
+brew services start mongodb-community</pre>
+
+      <h3>MongoDB Compass</h3>
+      <p>Compass is the official <strong>GUI (Graphical User Interface)</strong> for MongoDB. Download from <code>mongodb.com/products/compass</code>. You can browse collections, run queries, and build aggregations visually.</p>
+
+      <h3>Connection Strings</h3>
+      <pre><span class="comment"># Local MongoDB</span>
+mongodb://localhost:27017/myDatabase
+
+<span class="comment"># MongoDB Atlas (cloud)</span>
+mongodb+srv://username:password@cluster.mongodb.net/myDatabase</pre>
+
+      <h3>Mongo Shell (mongosh)</h3>
+      <pre><span class="comment"># Connect to local</span>
+mongosh
+
+<span class="comment"># Connect to Atlas</span>
+mongosh "mongodb+srv://cluster.mongodb.net/mydb" --username admin</pre>
+
+      <h3>Connecting in Node.js (native driver)</h3>
+      <pre><span class="keyword">const</span> { MongoClient } = <span class="func">require</span>(<span class="string">"mongodb"</span>);
+
+<span class="keyword">const</span> client = <span class="keyword">new</span> <span class="func">MongoClient</span>(<span class="string">"mongodb://localhost:27017"</span>);
+
+<span class="keyword">async function</span> <span class="func">main</span>() {
+  <span class="keyword">await</span> client.<span class="func">connect</span>();
+  <span class="keyword">const</span> db = client.<span class="func">db</span>(<span class="string">"mydb"</span>);
+  <span class="keyword">const</span> users = db.<span class="func">collection</span>(<span class="string">"users"</span>);
+  <span class="keyword">await</span> users.<span class="func">insertOne</span>({ name: <span class="string">"Ali"</span>, age: <span class="number">25</span> });
+}
+
+<span class="func">main</span>();</pre>
+    </section>
+
+    <!-- ── SECTION 6 ── -->
+    <section id="s6">
+      <h2><span class="sec-num">6</span> Core Concepts: Database, Collection, Document</h2>
+
+      <table class="compare-table">
+        <tr><th>MongoDB</th><th>SQL Equivalent</th><th>Description</th></tr>
+        <tr><td>Database</td><td>Database</td><td>A container for collections</td></tr>
+        <tr><td>Collection</td><td>Table</td><td>A group of related documents</td></tr>
+        <tr><td>Document</td><td>Row</td><td>A single JSON-like record</td></tr>
+        <tr><td>Field</td><td>Column</td><td>A key-value pair inside a document</td></tr>
+        <tr><td>_id</td><td>Primary Key</td><td>Auto-generated unique identifier</td></tr>
+      </table>
+
+      <h3>JSON vs BSON</h3>
+      <p><strong>JSON</strong> (JavaScript Object Notation) is what you write. <strong>BSON</strong> (Binary JSON) is what MongoDB stores internally — it supports extra types like <code>Date</code>, <code>ObjectId</code>, and <code>Binary</code>.</p>
+
+      <table class="compare-table">
+        <tr><th>JSON</th><th>BSON</th></tr>
+        <tr><td>Human-readable text</td><td>Binary format (compact)</td></tr>
+        <tr><td>Types: string, number, bool, array, object, null</td><td>All JSON types + Date, ObjectId, Decimal128, Binary…</td></tr>
+        <tr><td>What you write in queries</td><td>What MongoDB stores on disk</td></tr>
+      </table>
+
+      <h4>Sample Document:</h4>
+      <pre>{
+  <span class="prop">"_id"</span>: ObjectId(<span class="string">"64abc123..."</span>),
+  <span class="prop">"name"</span>:  <span class="string">"Hamza"</span>,
+  <span class="prop">"email"</span>: <span class="string">"hamza@example.com"</span>,
+  <span class="prop">"age"</span>:   <span class="number">25</span>,
+  <span class="prop">"isAdmin"</span>: <span class="keyword">false</span>,
+  <span class="prop">"createdAt"</span>: ISODate(<span class="string">"2024-01-15T10:00:00Z"</span>),
+  <span class="prop">"skills"</span>: [<span class="string">"Node.js"</span>, <span class="string">"MongoDB"</span>, <span class="string">"React"</span>],
+  <span class="prop">"address"</span>: {
+    <span class="prop">"city"</span>: <span class="string">"Lahore"</span>,
+    <span class="prop">"country"</span>: <span class="string">"Pakistan"</span>
+  }
+}</pre>
+    </section>
+
+    <!-- ── SECTION 7 ── -->
+    <section id="s7">
+      <h2><span class="sec-num">7</span> CRUD Operations</h2>
+
+      <h3>Create (Insert)</h3>
+      <pre><span class="comment">// Insert one document</span>
+db.users.<span class="func">insertOne</span>({
+  name: <span class="string">"Ali"</span>,
+  email: <span class="string">"ali@gmail.com"</span>,
+  age: <span class="number">22</span>
+});
+
+<span class="comment">// Insert multiple documents at once</span>
+db.users.<span class="func">insertMany</span>([
+  { name: <span class="string">"Sara"</span>,  email: <span class="string">"sara@gmail.com"</span>,  age: <span class="number">28</span> },
+  { name: <span class="string">"Ahmed"</span>, email: <span class="string">"ahmed@gmail.com"</span>, age: <span class="number">35</span> }
+]);</pre>
+
+      <h3>Read (Find)</h3>
+      <pre><span class="comment">// Get ALL documents in a collection</span>
+db.users.<span class="func">find</span>();
+
+<span class="comment">// Find with a filter (users older than 18)</span>
+db.users.<span class="func">find</span>({ age: { <span class="prop">$gt</span>: <span class="number">18</span> } });
+
+<span class="comment">// Find ONE document (first match)</span>
+db.users.<span class="func">findOne</span>({ email: <span class="string">"ali@gmail.com"</span> });</pre>
+
+      <h3>Update</h3>
+      <pre><span class="comment">// Update ONE document — set name field</span>
+db.users.<span class="func">updateOne</span>(
+  { email: <span class="string">"ali@gmail.com"</span> },     <span class="comment">// filter</span>
+  { <span class="prop">$set</span>: { name: <span class="string">"Ali Raza"</span> } } <span class="comment">// what to change</span>
+);
+
+<span class="comment">// Update MANY documents</span>
+db.users.<span class="func">updateMany</span>(
+  { age: { <span class="prop">$lt</span>: <span class="number">18</span> } },
+  { <span class="prop">$set</span>: { isMinor: <span class="keyword">true</span> } }
+);
+
+<span class="comment">// Completely replace a document</span>
+db.users.<span class="func">replaceOne</span>(
+  { email: <span class="string">"ali@gmail.com"</span> },
+  { name: <span class="string">"Ali Raza"</span>, email: <span class="string">"ali@gmail.com"</span>, age: <span class="number">23</span> }
+);</pre>
+
+      <h3>Update Operators</h3>
+      <table class="compare-table">
+        <tr><th>Operator</th><th>Description</th><th>Example</th></tr>
+        <tr><td><code>$set</code></td><td>Set a field value</td><td><code>{ $set: { age: 30 } }</code></td></tr>
+        <tr><td><code>$unset</code></td><td>Remove a field</td><td><code>{ $unset: { age: "" } }</code></td></tr>
+        <tr><td><code>$rename</code></td><td>Rename a field</td><td><code>{ $rename: { "nm": "name" } }</code></td></tr>
+        <tr><td><code>$inc</code></td><td>Increment by value</td><td><code>{ $inc: { age: 1 } }</code></td></tr>
+        <tr><td><code>$mul</code></td><td>Multiply by value</td><td><code>{ $mul: { price: 1.1 } }</code></td></tr>
+        <tr><td><code>$min</code></td><td>Set if less than current</td><td><code>{ $min: { score: 50 } }</code></td></tr>
+        <tr><td><code>$max</code></td><td>Set if greater than current</td><td><code>{ $max: { score: 100 } }</code></td></tr>
+        <tr><td><code>$currentDate</code></td><td>Set to current date</td><td><code>{ $currentDate: { updatedAt: true } }</code></td></tr>
+      </table>
+
+      <h3>Delete</h3>
+      <pre><span class="comment">// Delete ONE document</span>
+db.users.<span class="func">deleteOne</span>({ email: <span class="string">"ali@gmail.com"</span> });
+
+<span class="comment">// Delete ALL matching documents</span>
+db.users.<span class="func">deleteMany</span>({ isMinor: <span class="keyword">true</span> });
+
+<span class="comment">// Delete all documents in a collection</span>
+db.users.<span class="func">deleteMany</span>({});</pre>
+    </section>
+
+    <!-- ── SECTION 8 ── -->
+    <section id="s8">
+      <h2><span class="sec-num">8</span> Query Operators</h2>
+
+      <h3>Comparison Operators</h3>
+      <table class="compare-table">
+        <tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+        <tr><td><code>$eq</code></td><td>Equal to</td><td><code>{ age: { $eq: 25 } }</code></td></tr>
+        <tr><td><code>$ne</code></td><td>Not equal to</td><td><code>{ role: { $ne: "admin" } }</code></td></tr>
+        <tr><td><code>$gt</code></td><td>Greater than</td><td><code>{ age: { $gt: 18 } }</code></td></tr>
+        <tr><td><code>$gte</code></td><td>Greater than or equal</td><td><code>{ age: { $gte: 18 } }</code></td></tr>
+        <tr><td><code>$lt</code></td><td>Less than</td><td><code>{ age: { $lt: 65 } }</code></td></tr>
+        <tr><td><code>$lte</code></td><td>Less than or equal</td><td><code>{ age: { $lte: 65 } }</code></td></tr>
+        <tr><td><code>$in</code></td><td>Match any in array</td><td><code>{ role: { $in: ["admin","mod"] } }</code></td></tr>
+        <tr><td><code>$nin</code></td><td>Not in array</td><td><code>{ role: { $nin: ["banned"] } }</code></td></tr>
+      </table>
+
+      <pre><span class="comment">// Find users older than 18</span>
+db.users.<span class="func">find</span>({ age: { <span class="prop">$gt</span>: <span class="number">18</span> } });
+
+<span class="comment">// Find users with role admin or moderator</span>
+db.users.<span class="func">find</span>({ role: { <span class="prop">$in</span>: [<span class="string">"admin"</span>, <span class="string">"moderator"</span>] } });</pre>
+
+      <h3>Logical Operators</h3>
+      <pre><span class="comment">// $and — both conditions must be true</span>
+db.users.<span class="func">find</span>({
+  <span class="prop">$and</span>: [{ age: { <span class="prop">$gte</span>: <span class="number">18</span> } }, { role: <span class="string">"user"</span> }]
+});
+
+<span class="comment">// $or — either condition is true</span>
+db.users.<span class="func">find</span>({
+  <span class="prop">$or</span>: [{ age: { <span class="prop">$lt</span>: <span class="number">18</span> } }, { isMinor: <span class="keyword">true</span> }]
+});
+
+<span class="comment">// $nor — neither condition is true</span>
+db.users.<span class="func">find</span>({
+  <span class="prop">$nor</span>: [{ role: <span class="string">"banned"</span> }, { isDeleted: <span class="keyword">true</span> }]
+});
+
+<span class="comment">// $not — negate a condition</span>
+db.users.<span class="func">find</span>({ age: { <span class="prop">$not</span>: { <span class="prop">$gt</span>: <span class="number">65</span> } } });</pre>
+
+      <h3>Element Operators</h3>
+      <pre><span class="comment">// $exists — field must exist</span>
+db.users.<span class="func">find</span>({ phone: { <span class="prop">$exists</span>: <span class="keyword">true</span> } });
+
+<span class="comment">// $type — field must be a specific BSON type</span>
+db.users.<span class="func">find</span>({ age: { <span class="prop">$type</span>: <span class="string">"int"</span> } });</pre>
+
+      <h3>Evaluation Operators</h3>
+      <pre><span class="comment">// $regex — match a pattern</span>
+db.users.<span class="func">find</span>({ name: { <span class="prop">$regex</span>: <span class="string">/^Ali/i</span> } });
+
+<span class="comment">// $expr — compare two fields</span>
+db.orders.<span class="func">find</span>({ <span class="prop">$expr</span>: { <span class="prop">$gt</span>: [<span class="string">"$amount"</span>, <span class="string">"$minAmount"</span>] } });
+
+<span class="comment">// $mod — modulo check (even ages)</span>
+db.users.<span class="func">find</span>({ age: { <span class="prop">$mod</span>: [<span class="number">2</span>, <span class="number">0</span>] } });
+
+<span class="comment">// $text — full text search (needs text index)</span>
+db.products.<span class="func">find</span>({ <span class="prop">$text</span>: { <span class="prop">$search</span>: <span class="string">"laptop gaming"</span> } });</pre>
+
+      <h3>Array Operators</h3>
+      <pre><span class="comment">// $all — document must have ALL these values in array</span>
+db.users.<span class="func">find</span>({ skills: { <span class="prop">$all</span>: [<span class="string">"React"</span>, <span class="string">"Node.js"</span>] } });
+
+<span class="comment">// $size — array must have exactly N elements</span>
+db.users.<span class="func">find</span>({ skills: { <span class="prop">$size</span>: <span class="number">3</span> } });
+
+<span class="comment">// $elemMatch — element in array must match conditions</span>
+db.users.<span class="func">find</span>({
+  scores: { <span class="prop">$elemMatch</span>: { <span class="prop">$gte</span>: <span class="number">80</span>, <span class="prop">$lt</span>: <span class="number">100</span> } }
+});</pre>
+    </section>
+
+    <!-- ── SECTION 9 ── -->
+    <section id="s9">
+      <h2><span class="sec-num">9</span> Cursor Methods</h2>
+      <p>When you call <code>find()</code>, MongoDB returns a <strong>cursor</strong> — a pointer to the results. You can chain methods on it:</p>
+
+      <table class="compare-table">
+        <tr><th>Method</th><th>Purpose</th><th>Example</th></tr>
+        <tr><td><code>limit(n)</code></td><td>Return only n documents</td><td><code>.limit(10)</code></td></tr>
+        <tr><td><code>skip(n)</code></td><td>Skip first n documents</td><td><code>.skip(20)</code></td></tr>
+        <tr><td><code>sort()</code></td><td>Sort results</td><td><code>.sort({ age: 1 })</code></td></tr>
+        <tr><td><code>countDocuments()</code></td><td>Count matching docs (exact)</td><td><code>.countDocuments()</code></td></tr>
+        <tr><td><code>estimatedDocumentCount()</code></td><td>Fast count (metadata)</td><td><code>.estimatedDocumentCount()</code></td></tr>
+      </table>
+
+      <pre><span class="comment">// Get 10 users, sorted by age descending, skipping first 5</span>
+db.users.<span class="func">find</span>()
+  .<span class="func">sort</span>({ age: <span class="number">-1</span> })
+  .<span class="func">skip</span>(<span class="number">5</span>)
+  .<span class="func">limit</span>(<span class="number">10</span>);</pre>
+    </section>
+
+    <!-- ── SECTION 10 ── -->
+    <section id="s10">
+      <h2><span class="sec-num">10</span> Projection, Sorting &amp; Pagination</h2>
+
+      <h3>Projection — Select Specific Fields</h3>
+      <p>The second argument to <code>find()</code> controls which fields are returned. <code>1</code> = include, <code>0</code> = exclude.</p>
+
+      <pre><span class="comment">// Only return name and email (exclude everything else)</span>
+db.users.<span class="func">find</span>({}, { name: <span class="number">1</span>, email: <span class="number">1</span> });
+
+<span class="comment">// Return everything EXCEPT password</span>
+db.users.<span class="func">find</span>({}, { password: <span class="number">0</span> });</pre>
+
+      <div class="info-box note">
+        <strong>📝 Note</strong>
+        <code>_id</code> is included by default. To exclude it: <code>{ _id: 0, name: 1 }</code>
+      </div>
+
+      <h3>Sorting</h3>
+      <pre><span class="comment">// Ascending (A→Z or 1→9)</span>
+db.users.<span class="func">find</span>().<span class="func">sort</span>({ age: <span class="number">1</span> });
+
+<span class="comment">// Descending (Z→A or 9→1)</span>
+db.users.<span class="func">find</span>().<span class="func">sort</span>({ age: <span class="number">-1</span> });
+
+<span class="comment">// Multiple fields — sort by age desc, then name asc</span>
+db.users.<span class="func">find</span>().<span class="func">sort</span>({ age: <span class="number">-1</span>, name: <span class="number">1</span> });</pre>
+
+      <h3>Pagination — skip() + limit()</h3>
+      <pre><span class="comment">// Page 1: first 10 results</span>
+db.users.<span class="func">find</span>().<span class="func">skip</span>(<span class="number">0</span>).<span class="func">limit</span>(<span class="number">10</span>);
+
+<span class="comment">// Page 2: next 10 results (skip first 10)</span>
+db.users.<span class="func">find</span>().<span class="func">skip</span>(<span class="number">10</span>).<span class="func">limit</span>(<span class="number">10</span>);
+
+<span class="comment">// Page 3: results 21-30</span>
+db.users.<span class="func">find</span>().<span class="func">skip</span>(<span class="number">20</span>).<span class="func">limit</span>(<span class="number">10</span>);
+
+<span class="comment">// Formula: skip = (page - 1) * limit</span></pre>
+    </section>
+
+    <!-- ── SECTION 11 ── -->
+    <section id="s11">
+      <h2><span class="sec-num">11</span> Embedded Documents &amp; Arrays</h2>
+
+      <h3>Embedded Documents</h3>
+      <p>Documents can contain nested objects (sub-documents):</p>
+
+      <pre>{
+  <span class="prop">"name"</span>: <span class="string">"Ali"</span>,
+  <span class="prop">"address"</span>: {
+    <span class="prop">"city"</span>:    <span class="string">"Lahore"</span>,
+    <span class="prop">"country"</span>: <span class="string">"Pakistan"</span>,
+    <span class="prop">"zip"</span>:     <span class="string">"54000"</span>
+  }
+}
+
+<span class="comment">// Query nested field using dot notation</span>
+db.users.<span class="func">find</span>({ <span class="string">"address.city"</span>: <span class="string">"Lahore"</span> });
+db.users.<span class="func">find</span>({ <span class="string">"address.country"</span>: <span class="string">"Pakistan"</span> });</pre>
+
+      <h3>Arrays</h3>
+      <pre>{
+  <span class="prop">"name"</span>:   <span class="string">"Ali"</span>,
+  <span class="prop">"skills"</span>: [<span class="string">"React"</span>, <span class="string">"Node.js"</span>, <span class="string">"MongoDB"</span>]
+}
+
+<span class="comment">// Find users who have "React" in their skills array</span>
+db.users.<span class="func">find</span>({ skills: <span class="string">"React"</span> });
+
+<span class="comment">// Find users who have BOTH React AND Node.js</span>
+db.users.<span class="func">find</span>({ skills: { <span class="prop">$all</span>: [<span class="string">"React"</span>, <span class="string">"Node.js"</span>] } });</pre>
+
+      <h3>Array Update Operators</h3>
+      <table class="compare-table">
+        <tr><th>Operator</th><th>Action</th><th>Example</th></tr>
+        <tr><td><code>$push</code></td><td>Add element to array</td><td><code>{ $push: { skills: "Vue" } }</code></td></tr>
+        <tr><td><code>$pull</code></td><td>Remove matching elements</td><td><code>{ $pull: { skills: "Vue" } }</code></td></tr>
+        <tr><td><code>$pop</code></td><td>Remove first(-1) or last(1)</td><td><code>{ $pop: { skills: 1 } }</code></td></tr>
+        <tr><td><code>$addToSet</code></td><td>Add only if not exists</td><td><code>{ $addToSet: { skills: "React" } }</code></td></tr>
+        <tr><td><code>$each</code></td><td>Push multiple values</td><td><code>{ $push: { skills: { $each: ["Vue","Svelte"] } } }</code></td></tr>
+        <tr><td><code>$slice</code></td><td>Keep only N elements</td><td><code>{ $push: { log: { $each: ["x"], $slice: -5 } } }</code></td></tr>
+        <tr><td><code>$position</code></td><td>Insert at specific index</td><td><code>{ $push: { skills: { $each: ["CSS"], $position: 0 } } }</code></td></tr>
+      </table>
+    </section>
+
+    <!-- ── SECTION 12 ── -->
+    <section id="s12">
+      <h2><span class="sec-num">12</span> Aggregation Framework</h2>
+      <p>Aggregation is MongoDB's <strong>data processing pipeline</strong>. Documents flow through multiple stages, each transforming the data — like an assembly line.</p>
+
+      <h3>Pipeline Flow</h3>
+      <div class="pipeline">
+        <div class="pipe-stage">Documents</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-stage">$match</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-stage">$group</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-stage">$sort</div>
+        <span class="pipe-arrow">→</span>
+        <div class="pipe-stage">Result</div>
+      </div>
+
+      <h3>Common Stages</h3>
+      <table class="compare-table">
+        <tr><th>Stage</th><th>What it does</th></tr>
+        <tr><td><code>$match</code></td><td>Filter documents (like WHERE in SQL)</td></tr>
+        <tr><td><code>$group</code></td><td>Group by a field and apply accumulators</td></tr>
+        <tr><td><code>$project</code></td><td>Include/exclude/transform fields</td></tr>
+        <tr><td><code>$sort</code></td><td>Sort results</td></tr>
+        <tr><td><code>$limit</code></td><td>Limit number of results</td></tr>
+        <tr><td><code>$skip</code></td><td>Skip N results</td></tr>
+        <tr><td><code>$lookup</code></td><td>JOIN another collection</td></tr>
+        <tr><td><code>$unwind</code></td><td>Flatten array into separate documents</td></tr>
+        <tr><td><code>$count</code></td><td>Count documents</td></tr>
+        <tr><td><code>$set / $addFields</code></td><td>Add new fields</td></tr>
+        <tr><td><code>$unset</code></td><td>Remove fields</td></tr>
+        <tr><td><code>$facet</code></td><td>Run multiple pipelines in parallel</td></tr>
+        <tr><td><code>$bucket</code></td><td>Group into ranges (buckets)</td></tr>
+        <tr><td><code>$sample</code></td><td>Random sample of N docs</td></tr>
+        <tr><td><code>$out / $merge</code></td><td>Write results to a collection</td></tr>
+      </table>
+
+      <h3>Example: Total revenue per customer</h3>
+      <pre>db.orders.<span class="func">aggregate</span>([
+  <span class="comment">// Stage 1: only completed orders</span>
+  { <span class="prop">$match</span>: { status: <span class="string">"completed"</span> } },
+
+  <span class="comment">// Stage 2: group by customer, sum their totals</span>
+  { <span class="prop">$group</span>: {
+    _id: <span class="string">"$customerId"</span>,
+    totalRevenue: { <span class="prop">$sum</span>: <span class="string">"$amount"</span> },
+    orderCount:   { <span class="prop">$count</span>: {} }
+  }},
+
+  <span class="comment">// Stage 3: sort by highest revenue</span>
+  { <span class="prop">$sort</span>: { totalRevenue: <span class="number">-1</span> } },
+
+  <span class="comment">// Stage 4: top 5 only</span>
+  { <span class="prop">$limit</span>: <span class="number">5</span> }
+]);</pre>
+
+      <h3>Accumulators (used in $group)</h3>
+      <div class="tag-list">
+        <span class="tag">$sum</span>
+        <span class="tag">$avg</span>
+        <span class="tag">$min</span>
+        <span class="tag">$max</span>
+        <span class="tag">$count</span>
+        <span class="tag">$push</span>
+        <span class="tag">$addToSet</span>
+        <span class="tag">$first</span>
+        <span class="tag">$last</span>
+        <span class="tag">$stdDevPop</span>
+        <span class="tag">$stdDevSamp</span>
+      </div>
+
+      <h3>$lookup — JOIN collections</h3>
+      <pre>db.users.<span class="func">aggregate</span>([
+  {
+    <span class="prop">$lookup</span>: {
+      from:         <span class="string">"orders"</span>,   <span class="comment">// collection to join</span>
+      localField:   <span class="string">"_id"</span>,      <span class="comment">// field in current collection</span>
+      foreignField: <span class="string">"userId"</span>,   <span class="comment">// field in joined collection</span>
+      as:           <span class="string">"orders"</span>    <span class="comment">// output array field name</span>
+    }
+  }
+]);</pre>
+    </section>
+
+    <!-- ── SECTION 13 ── -->
+    <section id="s13">
+      <h2><span class="sec-num">13</span> Indexing</h2>
+
+      <h3>Why Indexes?</h3>
+      <table class="compare-table">
+        <tr><th>Without Index</th><th>With Index</th></tr>
+        <tr><td>MongoDB scans every document (COLLSCAN)</td><td>MongoDB jumps directly to matching docs (IXSCAN)</td></tr>
+        <tr><td>Slow on large collections</td><td>Extremely fast</td></tr>
+        <tr><td>O(n) time complexity</td><td>O(log n) time complexity</td></tr>
+      </table>
+
+      <h3>Index Types</h3>
+      <table class="compare-table">
+        <tr><th>Type</th><th>Description</th><th>When to Use</th></tr>
+        <tr><td>Single Field</td><td>Index on one field</td><td>Queries filtering by one field</td></tr>
+        <tr><td>Compound</td><td>Index on multiple fields</td><td>Queries with multiple conditions</td></tr>
+        <tr><td>Multikey</td><td>Index on array field</td><td>Querying array elements</td></tr>
+        <tr><td>Text</td><td>Full-text search index</td><td>Search inside string fields</td></tr>
+        <tr><td>Hashed</td><td>Hashed index on field</td><td>Shard key in sharded clusters</td></tr>
+        <tr><td>Wildcard</td><td>Index all fields dynamically</td><td>Dynamic/unknown field names</td></tr>
+        <tr><td>TTL</td><td>Auto-delete after time</td><td>Sessions, logs, temp data</td></tr>
+        <tr><td>Geospatial</td><td>2D or 2DSphere index</td><td>Location-based queries</td></tr>
+      </table>
+
+      <h3>Index Commands</h3>
+      <pre><span class="comment">// Create a single-field index (ascending)</span>
+db.users.<span class="func">createIndex</span>({ email: <span class="number">1</span> });
+
+<span class="comment">// Create a unique index (no duplicate emails)</span>
+db.users.<span class="func">createIndex</span>({ email: <span class="number">1</span> }, { unique: <span class="keyword">true</span> });
+
+<span class="comment">// Compound index — sort by age then name</span>
+db.users.<span class="func">createIndex</span>({ age: <span class="number">-1</span>, name: <span class="number">1</span> });
+
+<span class="comment">// TTL index — delete documents after 1 hour</span>
+db.sessions.<span class="func">createIndex</span>(
+  { createdAt: <span class="number">1</span> },
+  { expireAfterSeconds: <span class="number">3600</span> }
+);
+
+<span class="comment">// View all indexes on a collection</span>
+db.users.<span class="func">getIndexes</span>();
+
+<span class="comment">// Drop a specific index</span>
+db.users.<span class="func">dropIndex</span>(<span class="string">"email_1"</span>);</pre>
+
+      <h3>Explain Plans</h3>
+      <pre><span class="comment">// See how MongoDB executes a query</span>
+db.users.<span class="func">find</span>({ email: <span class="string">"ali@gmail.com"</span> }).<span class="func">explain</span>(<span class="string">"executionStats"</span>);</pre>
+      <p>Look for <code>IXSCAN</code> (index scan — good) vs <code>COLLSCAN</code> (collection scan — slow).</p>
+    </section>
+
+    <!-- ── SECTION 14 ── -->
+    <section id="s14">
+      <h2><span class="sec-num">14</span> Text Search &amp; Geospatial Queries</h2>
+
+      <h3>Text Search</h3>
+      <pre><span class="comment">// Step 1: Create a text index</span>
+db.products.<span class="func">createIndex</span>({ description: <span class="string">"text"</span>, name: <span class="string">"text"</span> });
+
+<span class="comment">// Step 2: Search for documents containing "laptop"</span>
+db.products.<span class="func">find</span>({ <span class="prop">$text</span>: { <span class="prop">$search</span>: <span class="string">"laptop"</span> } });
+
+<span class="comment">// Search with relevance score</span>
+db.products.<span class="func">find</span>(
+  { <span class="prop">$text</span>: { <span class="prop">$search</span>: <span class="string">"gaming laptop"</span> } },
+  { score: { <span class="prop">$meta</span>: <span class="string">"textScore"</span> } }
+).<span class="func">sort</span>({ score: { <span class="prop">$meta</span>: <span class="string">"textScore"</span> } });</pre>
+
+      <h3>Geospatial Queries</h3>
+      <pre><span class="comment">// Store a location (GeoJSON format)</span>
+db.places.<span class="func">insertOne</span>({
+  name: <span class="string">"Lahore Fort"</span>,
+  location: {
+    type: <span class="string">"Point"</span>,
+    coordinates: [<span class="number">74.3149</span>, <span class="number">31.5882</span>] <span class="comment">// [longitude, latitude]</span>
+  }
+});
+
+<span class="comment">// Create 2DSphere index</span>
+db.places.<span class="func">createIndex</span>({ location: <span class="string">"2dsphere"</span> });
+
+<span class="comment">// Find places within 5 km of a point</span>
+db.places.<span class="func">find</span>({
+  location: {
+    <span class="prop">$near</span>: {
+      <span class="prop">$geometry</span>: { type: <span class="string">"Point"</span>, coordinates: [<span class="number">74.31</span>, <span class="number">31.59</span>] },
+      <span class="prop">$maxDistance</span>: <span class="number">5000</span> <span class="comment">// meters</span>
+    }
+  }
+});</pre>
+    </section>
+
+    <!-- ── SECTION 15 ── -->
+    <section id="s15">
+      <h2><span class="sec-num">15</span> Relationships in MongoDB</h2>
+
+      <h3>Embedding (Denormalized)</h3>
+      <p>Store related data inside the same document. Best when data is always read together and doesn't grow unboundedly.</p>
+      <pre>{
+  <span class="prop">"name"</span>: <span class="string">"Ali"</span>,
+  <span class="prop">"orders"</span>: [
+    { <span class="prop">"product"</span>: <span class="string">"Laptop"</span>, <span class="prop">"price"</span>: <span class="number">1200</span> }
+  ]
+}</pre>
+
+      <h3>Referencing (Normalized)</h3>
+      <p>Store only the related document's <code>_id</code>. Better for large, frequently-updated, or shared data.</p>
+      <pre><span class="comment">// User document</span>
+{ <span class="prop">"_id"</span>: ObjectId(<span class="string">"u1"</span>), <span class="prop">"name"</span>: <span class="string">"Ali"</span> }
+
+<span class="comment">// Order document (references user)</span>
+{ <span class="prop">"_id"</span>: ObjectId(<span class="string">"o1"</span>), <span class="prop">"userId"</span>: ObjectId(<span class="string">"u1"</span>), <span class="prop">"product"</span>: <span class="string">"Laptop"</span> }</pre>
+
+      <h3>When to Use Each?</h3>
+      <table class="compare-table">
+        <tr><th>Use Embedding</th><th>Use Referencing</th></tr>
+        <tr><td>Data is always queried together</td><td>Data is queried independently</td></tr>
+        <tr><td>One-to-few relationship</td><td>One-to-many or many-to-many</td></tr>
+        <tr><td>Data doesn't grow unboundedly</td><td>Data grows a lot (e.g., millions of orders)</td></tr>
+        <tr><td>Faster reads needed</td><td>Data is shared across documents</td></tr>
+      </table>
+    </section>
+
+    <!-- ── SECTION 16 ── -->
+    <section id="s16">
+      <h2><span class="sec-num">16</span> Transactions (ACID)</h2>
+      <p>From MongoDB 4.0+, you can use <strong>multi-document ACID transactions</strong> — similar to SQL transactions.</p>
+      <p><strong>ACID</strong> means: <em>Atomicity</em> (all or nothing), <em>Consistency</em>, <em>Isolation</em>, <em>Durability</em>.</p>
+
+      <pre><span class="keyword">const</span> session = <span class="keyword">await</span> client.<span class="func">startSession</span>();
+
+<span class="keyword">try</span> {
+  session.<span class="func">startTransaction</span>();
+
+  <span class="keyword">await</span> accounts.<span class="func">updateOne</span>(
+    { owner: <span class="string">"Ali"</span> },
+    { <span class="prop">$inc</span>: { balance: <span class="number">-500</span> } },
+    { session }
+  );
+
+  <span class="keyword">await</span> accounts.<span class="func">updateOne</span>(
+    { owner: <span class="string">"Sara"</span> },
+    { <span class="prop">$inc</span>: { balance: <span class="number">500</span> } },
+    { session }
+  );
+
+  <span class="keyword">await</span> session.<span class="func">commitTransaction</span>();
+  console.<span class="func">log</span>(<span class="string">"Transfer successful!"</span>);
+
+} <span class="keyword">catch</span> (err) {
+  <span class="keyword">await</span> session.<span class="func">abortTransaction</span>();
+  console.<span class="func">log</span>(<span class="string">"Transaction failed, rolled back."</span>);
+} <span class="keyword">finally</span> {
+  session.<span class="func">endSession</span>();
+}</pre>
+    </section>
+
+    <!-- ── SECTION 17 ── -->
+    <section id="s17">
+      <h2><span class="sec-num">17</span> Schema Validation</h2>
+      <p>MongoDB can enforce rules on documents using <code>$jsonSchema</code>.</p>
+
+      <pre>db.<span class="func">createCollection</span>(<span class="string">"users"</span>, {
+  validator: {
+    <span class="prop">$jsonSchema</span>: {
+      bsonType:   <span class="string">"object"</span>,
+      required:   [<span class="string">"name"</span>, <span class="string">"email"</span>, <span class="string">"age"</span>],
+      properties: {
+        name:  { bsonType: <span class="string">"string"</span>,  description: <span class="string">"Must be a string"</span> },
+        email: { bsonType: <span class="string">"string"</span>,  pattern: <span class="string">"@"</span> },
+        age:   { bsonType: <span class="string">"int"</span>,     minimum: <span class="number">0</span>, maximum: <span class="number">120</span> },
+        role:  { bsonType: <span class="string">"string"</span>,  enum: [<span class="string">"user"</span>, <span class="string">"admin"</span>] }
+      }
+    }
+  },
+  validationAction: <span class="string">"error"</span> <span class="comment">// or "warn"</span>
+});</pre>
+    </section>
+
+    <!-- ── SECTION 18 ── -->
+    <section id="s18">
+      <h2><span class="sec-num">18</span> Data Types &amp; ObjectId</h2>
+
+      <h3>BSON Data Types</h3>
+      <table class="compare-table">
+        <tr><th>Type</th><th>Description</th><th>Example</th></tr>
+        <tr><td>String</td><td>UTF-8 text</td><td><code>"Hello World"</code></td></tr>
+        <tr><td>Integer (32/64-bit)</td><td>Whole numbers</td><td><code>42</code></td></tr>
+        <tr><td>Double</td><td>Floating point numbers</td><td><code>3.14</code></td></tr>
+        <tr><td>Decimal128</td><td>High-precision decimal</td><td><code>Decimal128("19.99")</code></td></tr>
+        <tr><td>Boolean</td><td>true / false</td><td><code>true</code></td></tr>
+        <tr><td>Date</td><td>Date and time (UTC)</td><td><code>new Date()</code></td></tr>
+        <tr><td>ObjectId</td><td>12-byte unique ID</td><td><code>ObjectId("64abc...")</code></td></tr>
+        <tr><td>Array</td><td>Ordered list</td><td><code>["a", "b", "c"]</code></td></tr>
+        <tr><td>Object</td><td>Embedded document</td><td><code>{ city: "Lahore" }</code></td></tr>
+        <tr><td>Null</td><td>Absence of value</td><td><code>null</code></td></tr>
+        <tr><td>Binary</td><td>Raw binary data</td><td>Images, files</td></tr>
+        <tr><td>Timestamp</td><td>Internal MongoDB timestamp</td><td>Replication events</td></tr>
+      </table>
+
+      <h3>ObjectId — The _id Field</h3>
+      <p>Every MongoDB document gets a unique <code>_id</code> field automatically. The default type is <strong>ObjectId</strong> — a 12-byte value:</p>
+
+      <pre>ObjectId(<span class="string">"64 ab c1 23 45 67 89 0a 0b 0c"</span>)
+           ↑           ↑         ↑         ↑
+      4-byte      3-byte    2-byte    3-byte
+      timestamp   machine   process   counter
+                  ID        ID</pre>
+
+      <pre><span class="comment">// Get timestamp from ObjectId</span>
+ObjectId(<span class="string">"64abc123..."</span>).<span class="func">getTimestamp</span>();
+
+<span class="comment">// Find by ObjectId in Node.js</span>
+<span class="keyword">const</span> { ObjectId } = <span class="func">require</span>(<span class="string">"mongodb"</span>);
+db.users.<span class="func">findOne</span>({ _id: <span class="keyword">new</span> <span class="func">ObjectId</span>(<span class="string">"64abc123..."</span>) });</pre>
+    </section>
+
+    <!-- ── SECTION 19 ── -->
+    <section id="s19">
+      <h2><span class="sec-num">19</span> Replication</h2>
+      <p>Replication means keeping <strong>copies of your data on multiple servers</strong> for high availability and disaster recovery.</p>
+
+      <h3>Replica Set</h3>
+      <p>A replica set is a group of MongoDB servers that maintain the same data:</p>
+      <ul>
+        <li><strong>Primary</strong> — receives all write operations</li>
+        <li><strong>Secondary</strong> — copies of primary, handle reads</li>
+        <li><strong>Arbiter</strong> — votes in elections but stores no data</li>
+      </ul>
+
+      <pre>Primary  ←──writes──  Your App
+   ↓
+Secondary 1  (automatic copy)
+   ↓
+Secondary 2  (automatic copy)
+
+<span class="comment">// If Primary fails → election → new Primary chosen automatically</span></pre>
+
+      <div class="info-box tip">
+        <strong>💡 Read Preference</strong>
+        You can configure apps to read from secondaries to distribute load: <code>readPreference: "secondaryPreferred"</code>
+      </div>
+    </section>
+
+    <!-- ── SECTION 20 ── -->
+    <section id="s20">
+      <h2><span class="sec-num">20</span> Sharding</h2>
+      <p>Sharding distributes data across multiple machines to handle datasets too large for one server.</p>
+
+      <table class="compare-table">
+        <tr><th>Component</th><th>Role</th></tr>
+        <tr><td>Shard</td><td>A replica set that holds a subset of the data</td></tr>
+        <tr><td>Config Server</td><td>Stores cluster metadata and chunk locations</td></tr>
+        <tr><td>mongos</td><td>Router — routes queries to the correct shard</td></tr>
+        <tr><td>Chunk</td><td>A range of data (default 128 MB)</td></tr>
+        <tr><td>Balancer</td><td>Moves chunks between shards to balance load</td></tr>
+        <tr><td>Shard Key</td><td>The field used to distribute data across shards</td></tr>
+      </table>
+
+      <div class="info-box warning">
+        <strong>⚠️ Choosing a Shard Key</strong>
+        Choose a shard key with high cardinality and even distribution. A bad shard key (like a boolean) creates "hotspots" — all data goes to one shard.
+      </div>
+    </section>
+
+    <!-- ── SECTION 21 ── -->
+    <section id="s21">
+      <h2><span class="sec-num">21</span> Backup &amp; Restore</h2>
+
+      <table class="compare-table">
+        <tr><th>Tool</th><th>Purpose</th><th>Example</th></tr>
+        <tr><td><code>mongodump</code></td><td>Export database to BSON files</td><td><code>mongodump --db mydb --out ./backup</code></td></tr>
+        <tr><td><code>mongorestore</code></td><td>Import from mongodump files</td><td><code>mongorestore --db mydb ./backup/mydb</code></td></tr>
+        <tr><td><code>mongoexport</code></td><td>Export collection to JSON/CSV</td><td><code>mongoexport --db mydb --collection users --out users.json</code></td></tr>
+        <tr><td><code>mongoimport</code></td><td>Import from JSON/CSV</td><td><code>mongoimport --db mydb --collection users users.json</code></td></tr>
+      </table>
+    </section>
+
+    <!-- ── SECTION 22 ── -->
+    <section id="s22">
+      <h2><span class="sec-num">22</span> Security</h2>
+
+      <h3>Authentication &amp; Authorization</h3>
+      <pre><span class="comment">// Create an admin user in mongosh</span>
+use admin
+db.<span class="func">createUser</span>({
+  user: <span class="string">"admin"</span>,
+  pwd:  <span class="string">"securePassword123"</span>,
+  roles: [{ role: <span class="string">"userAdminAnyDatabase"</span>, db: <span class="string">"admin"</span> }]
+});
+
+<span class="comment">// Create a read-only user for a specific database</span>
+use mydb
+db.<span class="func">createUser</span>({
+  user: <span class="string">"readUser"</span>,
+  pwd:  <span class="string">"password"</span>,
+  roles: [{ role: <span class="string">"read"</span>, db: <span class="string">"mydb"</span> }]
+});</pre>
+
+      <h3>Security Checklist</h3>
+      <div class="tag-list">
+        <span class="tag blue">Enable Authentication</span>
+        <span class="tag blue">Use TLS/SSL</span>
+        <span class="tag blue">IP Whitelist</span>
+        <span class="tag blue">Encrypt at Rest</span>
+        <span class="tag blue">Least Privilege Roles</span>
+        <span class="tag blue">Regular Backups</span>
+        <span class="tag blue">Atlas Network Access</span>
+        <span class="tag blue">Rotate Passwords</span>
+      </div>
+    </section>
+
+    <!-- ── SECTION 23 ── -->
+    <section id="s23">
+      <h2><span class="sec-num">23</span> Performance Optimization</h2>
+
+      <h3>Best Practices</h3>
+      <ul>
+        <li>Always create indexes on fields used in queries and sorts</li>
+        <li>Use projection to return only needed fields</li>
+        <li>Use pagination (<code>limit + skip</code>) to avoid loading everything</li>
+        <li>Prefer aggregation over multiple round trips</li>
+        <li>Use <code>explain()</code> to detect slow queries</li>
+        <li>Avoid <code>$where</code> — it runs JavaScript in the DB</li>
+        <li>Keep documents under 16 MB</li>
+        <li>Use Atlas Performance Advisor for automatic recommendations</li>
+      </ul>
+
+      <h3>Covered Queries</h3>
+      <p>A <strong>covered query</strong> is one where all fields in the query AND projection exist in an index — MongoDB never touches actual documents, only the index. Extremely fast.</p>
+
+      <pre><span class="comment">// Index on { email: 1, name: 1 }</span>
+<span class="comment">// This query is fully "covered" by the index:</span>
+db.users.<span class="func">find</span>(
+  { email: <span class="string">"ali@gmail.com"</span> },
+  { _id: <span class="number">0</span>, email: <span class="number">1</span>, name: <span class="number">1</span> }
+);</pre>
+    </section>
+
+    <!-- ── SECTION 24 ── -->
+    <section id="s24">
+      <h2><span class="sec-num">24</span> MongoDB Compass &amp; Atlas</h2>
+
+      <h3>MongoDB Compass (GUI)</h3>
+      <ul>
+        <li>Create and drop databases &amp; collections</li>
+        <li>Browse and edit documents visually</li>
+        <li>Run queries and see results</li>
+        <li>Build aggregation pipelines with drag-and-drop</li>
+        <li>View schema analysis and field types</li>
+        <li>Check explain plans visually</li>
+        <li>Import / Export data</li>
+      </ul>
+
+      <h3>MongoDB Atlas (Cloud)</h3>
+      <ul>
+        <li><strong>Free Tier (M0)</strong> — 512 MB, shared cluster, no credit card</li>
+        <li>Create clusters in AWS, GCP, or Azure</li>
+        <li>Database Users — separate login credentials</li>
+        <li>Network Access — whitelist IPs</li>
+        <li>Automated Backups — point-in-time restore</li>
+        <li>Monitoring — charts, alerts, slow query logs</li>
+        <li>Performance Advisor — index recommendations</li>
+        <li>Data Explorer — browse data in browser</li>
+      </ul>
+
+      <div class="info-box tip">
+        <strong>💡 Get Started Free</strong>
+        Go to <strong>mongodb.com/atlas</strong> → Sign Up → Create a Free Cluster → Get your connection string in under 5 minutes!
+      </div>
+    </section>
+
+    <!-- ── SECTION 25 ── -->
+    <section id="s25">
+      <h2><span class="sec-num">25</span> MongoDB with Node.js (Native Driver)</h2>
+
+      <pre><span class="keyword">const</span> { MongoClient, ObjectId } = <span class="func">require</span>(<span class="string">"mongodb"</span>);
+
+<span class="keyword">const</span> URI = <span class="string">"mongodb://localhost:27017"</span>;
+<span class="keyword">const</span> client = <span class="keyword">new</span> <span class="func">MongoClient</span>(URI);
+
+<span class="keyword">async function</span> <span class="func">run</span>() {
+  <span class="keyword">await</span> client.<span class="func">connect</span>();
+  <span class="keyword">const</span> db    = client.<span class="func">db</span>(<span class="string">"myapp"</span>);
+  <span class="keyword">const</span> users = db.<span class="func">collection</span>(<span class="string">"users"</span>);
+
+  <span class="comment">// INSERT</span>
+  <span class="keyword">const</span> result = <span class="keyword">await</span> users.<span class="func">insertOne</span>({ name: <span class="string">"Ali"</span>, email: <span class="string">"ali@test.com"</span> });
+
+  <span class="comment">// FIND</span>
+  <span class="keyword">const</span> allUsers = <span class="keyword">await</span> users.<span class="func">find</span>().<span class="func">toArray</span>();
+
+  <span class="comment">// UPDATE</span>
+  <span class="keyword">await</span> users.<span class="func">updateOne</span>({ email: <span class="string">"ali@test.com"</span> }, { <span class="prop">$set</span>: { age: <span class="number">25</span> } });
+
+  <span class="comment">// DELETE</span>
+  <span class="keyword">await</span> users.<span class="func">deleteOne</span>({ email: <span class="string">"ali@test.com"</span> });
+
+  <span class="keyword">await</span> client.<span class="func">close</span>();
+}
+
+<span class="func">run</span>();</pre>
+    </section>
+
+    <!-- ── SECTION 26 ── -->
+    <section id="s26">
+      <h2><span class="sec-num">26</span> Mongoose — Complete Guide</h2>
+      <p>Mongoose is an <strong>ODM (Object Document Mapper)</strong> for MongoDB in Node.js. It adds structure, validation, and convenience methods on top of the native driver.</p>
+
+      <h3>What is Mongoose?</h3>
+      <ul>
+        <li>Provides a <strong>Schema</strong> to define the shape of documents</li>
+        <li>Turns schemas into <strong>Models</strong> (classes for interacting with collections)</li>
+        <li>Built-in <strong>validation</strong>, middleware (hooks), and virtuals</li>
+        <li>Simplifies queries with a fluent API</li>
+      </ul>
+
+      <pre>npm install mongoose</pre>
+
+      <h3>1. Connect to MongoDB (config/db.js)</h3>
+      <pre><span class="keyword">const</span> mongoose = <span class="func">require</span>(<span class="string">"mongoose"</span>);
+
+<span class="keyword">const</span> MONGO_URI = process.env.MONGO_URI
+  || <span class="string">"mongodb://localhost:27017/nodeapp"</span>;
+
+<span class="keyword">async function</span> <span class="func">connectDB</span>() {
+  <span class="keyword">try</span> {
+    <span class="keyword">await</span> mongoose.<span class="func">connect</span>(MONGO_URI);
+    console.<span class="func">log</span>(<span class="string">`MongoDB connected: ${mongoose.connection.host}`</span>);
+  } <span class="keyword">catch</span> (err) {
+    console.<span class="func">error</span>(<span class="string">"MongoDB error:"</span>, err.message);
+    process.<span class="func">exit</span>(<span class="number">1</span>);
+  }
+}
+
+module.exports = connectDB;</pre>
+
+      <h3>2. Schema &amp; Model (models/User.js)</h3>
+      <pre><span class="keyword">const</span> mongoose = <span class="func">require</span>(<span class="string">"mongoose"</span>);
+<span class="keyword">const</span> bcrypt   = <span class="func">require</span>(<span class="string">"bcryptjs"</span>);
+
+<span class="keyword">const</span> userSchema = <span class="keyword">new</span> mongoose.<span class="func">Schema</span>(
+  {
+    name: {
+      type:     String,
+      required: [<span class="keyword">true</span>, <span class="string">"Name is required"</span>],
+      trim:     <span class="keyword">true</span>,
+    },
+    email: {
+      type:      String,
+      required:  [<span class="keyword">true</span>, <span class="string">"Email is required"</span>],
+      unique:    <span class="keyword">true</span>,
+      lowercase: <span class="keyword">true</span>,
+    },
+    password: {
+      type:      String,
+      required:  [<span class="keyword">true</span>, <span class="string">"Password is required"</span>],
+      minlength: [<span class="number">6</span>, <span class="string">"Password must be 6+ characters"</span>],
+    },
+    role: {
+      type:    String,
+      enum:    [<span class="string">"user"</span>, <span class="string">"admin"</span>],
+      default: <span class="string">"user"</span>,
+    },
+  },
+  { timestamps: <span class="keyword">true</span> } <span class="comment">// adds createdAt and updatedAt automatically</span>
+);
+
+<span class="comment">// Pre-save hook — hash password before saving</span>
+userSchema.<span class="func">pre</span>(<span class="string">"save"</span>, <span class="keyword">async function</span> (next) {
+  <span class="keyword">if</span> (!<span class="keyword">this</span>.<span class="func">isModified</span>(<span class="string">"password"</span>)) <span class="keyword">return</span> <span class="func">next</span>();
+  <span class="keyword">this</span>.password = <span class="keyword">await</span> bcrypt.<span class="func">hash</span>(<span class="keyword">this</span>.password, <span class="number">10</span>);
+  <span class="func">next</span>();
+});
+
+<span class="comment">// Instance method — compare passwords on login</span>
+userSchema.methods.<span class="func">comparePassword</span> = <span class="keyword">async function</span> (candidate) {
+  <span class="keyword">return</span> bcrypt.<span class="func">compare</span>(candidate, <span class="keyword">this</span>.password);
+};
+
+<span class="keyword">const</span> User = mongoose.<span class="func">model</span>(<span class="string">"User"</span>, userSchema);
+module.exports = User;</pre>
+
+      <h3>3. Register Route — Save to MongoDB</h3>
+      <pre>router.<span class="func">post</span>(<span class="string">"/register"</span>, <span class="keyword">async</span> (req, res) => {
+  <span class="keyword">const</span> { name, email, password, role } = req.body;
+
+  <span class="keyword">const</span> exists = <span class="keyword">await</span> User.<span class="func">findOne</span>({ email });
+  <span class="keyword">if</span> (exists)
+    <span class="keyword">return</span> res.<span class="func">status</span>(<span class="number">409</span>).<span class="func">json</span>({ message: <span class="string">"Email already registered."</span> });
+
+  <span class="keyword">const</span> user = <span class="keyword">await</span> User.<span class="func">create</span>({ name, email, password, role });
+
+  res.<span class="func">status</span>(<span class="number">201</span>).<span class="func">json</span>({
+    message: <span class="string">"Registered!"</span>,
+    user: { id: user._id, name: user.name, email: user.email }
+  });
+});</pre>
+
+      <h3>4. Login Route — Verify from MongoDB</h3>
+      <pre>router.<span class="func">post</span>(<span class="string">"/login"</span>, <span class="keyword">async</span> (req, res) => {
+  <span class="keyword">const</span> { email, password } = req.body;
+
+  <span class="keyword">const</span> user = <span class="keyword">await</span> User.<span class="func">findOne</span>({ email });
+  <span class="keyword">if</span> (!user)
+    <span class="keyword">return</span> res.<span class="func">status</span>(<span class="number">401</span>).<span class="func">json</span>({ message: <span class="string">"Invalid credentials."</span> });
+
+  <span class="keyword">const</span> valid = <span class="keyword">await</span> user.<span class="func">comparePassword</span>(password);
+  <span class="keyword">if</span> (!valid)
+    <span class="keyword">return</span> res.<span class="func">status</span>(<span class="number">401</span>).<span class="func">json</span>({ message: <span class="string">"Invalid credentials."</span> });
+
+  <span class="keyword">const</span> token = jwt.<span class="func">sign</span>(
+    { id: user._id, name: user.name, role: user.role },
+    JWT_SECRET,
+    { expiresIn: <span class="string">"1h"</span> }
+  );
+
+  res.<span class="func">json</span>({ message: <span class="string">"Login successful!"</span>, token });
+});</pre>
+
+      <h3>5. Mongoose Validation</h3>
+      <pre>age: {
+  type:    Number,
+  min:     [<span class="number">0</span>,   <span class="string">"Age cannot be negative"</span>],
+  max:     [<span class="number">120</span>, <span class="string">"Age too large"</span>],
+  required: <span class="keyword">true</span>
+},
+website: {
+  type:     String,
+  validate: {
+    validator: (v) => /^https?:\/\//.test(v),
+    message:   <span class="string">"Website must start with http:// or https://"</span>
+  }
+}</pre>
+
+      <h3>6. Middleware (Pre/Post Hooks)</h3>
+      <pre><span class="comment">// Pre hook — runs BEFORE saving</span>
+userSchema.<span class="func">pre</span>(<span class="string">"save"</span>, <span class="keyword">function</span> (next) {
+  console.<span class="func">log</span>(<span class="string">"About to save:"</span>, <span class="keyword">this</span>.name);
+  <span class="func">next</span>();
+});
+
+<span class="comment">// Post hook — runs AFTER saving</span>
+userSchema.<span class="func">post</span>(<span class="string">"save"</span>, <span class="keyword">function</span> (doc) {
+  console.<span class="func">log</span>(<span class="string">"Saved successfully:"</span>, doc._id);
+});
+
+<span class="comment">// Pre-delete hook</span>
+userSchema.<span class="func">pre</span>(<span class="string">"deleteOne"</span>, <span class="keyword">function</span> (next) {
+  console.<span class="func">log</span>(<span class="string">"Deleting user..."</span>);
+  <span class="func">next</span>();
+});</pre>
+
+      <h3>7. Virtuals — Computed Fields</h3>
+      <pre><span class="comment">// Virtual field — not stored in DB, computed on the fly</span>
+userSchema.<span class="func">virtual</span>(<span class="string">"fullName"</span>).<span class="func">get</span>(<span class="keyword">function</span> () {
+  <span class="keyword">return</span> <span class="string">`${this.firstName} ${this.lastName}`</span>;
+});
+
+<span class="comment">// To include virtuals in JSON output:</span>
+<span class="keyword">const</span> userSchema = <span class="keyword">new</span> mongoose.<span class="func">Schema</span>({...}, {
+  toJSON:   { virtuals: <span class="keyword">true</span> },
+  toObject: { virtuals: <span class="keyword">true</span> }
+});</pre>
+
+      <h3>8. Static Methods</h3>
+      <pre><span class="comment">// Static method — called on the Model class</span>
+userSchema.statics.<span class="func">findByEmail</span> = <span class="keyword">function</span> (email) {
+  <span class="keyword">return</span> <span class="keyword">this</span>.<span class="func">findOne</span>({ email });
+};
+
+<span class="comment">// Usage:</span>
+<span class="keyword">const</span> user = <span class="keyword">await</span> User.<span class="func">findByEmail</span>(<span class="string">"ali@gmail.com"</span>);</pre>
+
+      <h3>9. Population (Reference Joins)</h3>
+      <pre><span class="comment">// Order schema references User by _id</span>
+<span class="keyword">const</span> orderSchema = <span class="keyword">new</span> mongoose.<span class="func">Schema</span>({
+  userId:  { type: mongoose.Schema.Types.ObjectId, ref: <span class="string">"User"</span> },
+  product: String,
+  price:   Number,
+});
+
+<span class="comment">// Query orders and auto-populate user data</span>
+<span class="keyword">const</span> orders = <span class="keyword">await</span> Order.<span class="func">find</span>().<span class="func">populate</span>(<span class="string">"userId"</span>, <span class="string">"name email"</span>);</pre>
+
+      <h3>10. Lean Queries (Performance)</h3>
+      <pre><span class="comment">// .lean() returns plain JS objects instead of Mongoose Documents</span>
+<span class="comment">// Much faster and uses less memory — use when you only need to READ data</span>
+<span class="keyword">const</span> users = <span class="keyword">await</span> User.<span class="func">find</span>().<span class="func">lean</span>();</pre>
+
+      <h3>11. Timestamps</h3>
+      <pre><span class="comment">// Enable with { timestamps: true } in schema options</span>
+<span class="keyword">const</span> schema = <span class="keyword">new</span> mongoose.<span class="func">Schema</span>({ name: String }, { timestamps: <span class="keyword">true</span> });
+
+<span class="comment">// MongoDB will automatically add:</span>
+<span class="comment">// createdAt: Date  — when the document was created</span>
+<span class="comment">// updatedAt: Date  — when the document was last updated</span></pre>
+
+      <h3>12. Plugins</h3>
+      <pre><span class="comment">// A plugin adds functionality to ALL schemas</span>
+<span class="keyword">function</span> <span class="func">timestampPlugin</span>(schema) {
+  schema.<span class="func">add</span>({ createdAt: Date, updatedAt: Date });
+  schema.<span class="func">pre</span>(<span class="string">"save"</span>, <span class="keyword">function</span>(next) {
+    <span class="keyword">this</span>.updatedAt = <span class="keyword">new</span> Date();
+    <span class="keyword">if</span> (<span class="keyword">this</span>.isNew) <span class="keyword">this</span>.createdAt = <span class="keyword">new</span> Date();
+    <span class="func">next</span>();
+  });
+}
+
+mongoose.<span class="func">plugin</span>(timestampPlugin); <span class="comment">// apply globally</span></pre>
+    </section>
+
+    <!-- ── SECTION 27 ── -->
+    <section id="s27">
+      <h2><span class="sec-num">27</span> Advanced Features</h2>
+
+      <h3>Change Streams — Real-time Updates</h3>
+      <pre><span class="comment">// Watch a collection for any changes in real-time</span>
+<span class="keyword">const</span> changeStream = db.collection(<span class="string">"orders"</span>).<span class="func">watch</span>();
+
+changeStream.<span class="func">on</span>(<span class="string">"change"</span>, (event) => {
+  console.<span class="func">log</span>(<span class="string">"Change detected:"</span>, event.operationType);
+  console.<span class="func">log</span>(<span class="string">"Document:"</span>, event.fullDocument);
+});</pre>
+
+      <h3>GridFS — Storing Large Files (&gt;16 MB)</h3>
+      <pre><span class="keyword">const</span> { GridFSBucket } = <span class="func">require</span>(<span class="string">"mongodb"</span>);
+<span class="keyword">const</span> fs     = <span class="func">require</span>(<span class="string">"fs"</span>);
+<span class="keyword">const</span> bucket = <span class="keyword">new</span> <span class="func">GridFSBucket</span>(db, { bucketName: <span class="string">"photos"</span> });
+
+<span class="comment">// Upload a file</span>
+fs.<span class="func">createReadStream</span>(<span class="string">"./photo.jpg"</span>)
+  .<span class="func">pipe</span>(bucket.<span class="func">openUploadStream</span>(<span class="string">"photo.jpg"</span>));
+
+<span class="comment">// Download a file</span>
+bucket.<span class="func">openDownloadStreamByName</span>(<span class="string">"photo.jpg"</span>)
+  .<span class="func">pipe</span>(fs.<span class="func">createWriteStream</span>(<span class="string">"./download.jpg"</span>));</pre>
+
+      <h3>Time Series Collections</h3>
+      <pre><span class="comment">// Optimized for time-stamped data: IoT, metrics, logs</span>
+db.<span class="func">createCollection</span>(<span class="string">"temperature"</span>, {
+  timeseries: {
+    timeField:   <span class="string">"timestamp"</span>,
+    metaField:   <span class="string">"sensorId"</span>,
+    granularity: <span class="string">"minutes"</span>
+  }
+});
+
+<span class="comment">// Insert a reading</span>
+db.temperature.<span class="func">insertOne</span>({
+  sensorId:  <span class="string">"sensor-1"</span>,
+  timestamp: <span class="keyword">new</span> Date(),
+  tempC:     <span class="number">23.5</span>
+});</pre>
+
+      <h3>Capped Collections — Fixed-Size FIFO</h3>
+      <pre><span class="comment">// Create a capped collection (max 1000 docs, max 1MB)</span>
+db.<span class="func">createCollection</span>(<span class="string">"logs"</span>, {
+  capped: <span class="keyword">true</span>,
+  size:   <span class="number">1048576</span>, <span class="comment">// 1 MB in bytes</span>
+  max:    <span class="number">1000</span>       <span class="comment">// max 1000 documents</span>
+});
+<span class="comment">// Oldest documents are automatically removed when limit is reached</span></pre>
+    </section>
+
+    <!-- ── SECTION 28 ── -->
+    <section id="s28">
+      <h2><span class="sec-num">28</span> Common Commands &amp; Best Practices</h2>
+
+      <h3>Essential Shell Commands</h3>
+      <pre><span class="comment">// Database commands</span>
+show dbs               <span class="comment">// list all databases</span>
+use mydb               <span class="comment">// switch to (or create) database</span>
+db                     <span class="comment">// show current database name</span>
+db.<span class="func">dropDatabase</span>()      <span class="comment">// delete current database</span>
+
+<span class="comment">// Collection commands</span>
+show collections               <span class="comment">// list all collections</span>
+db.collection.<span class="func">drop</span>()          <span class="comment">// delete a collection</span>
+db.<span class="func">stats</span>()                     <span class="comment">// database statistics</span>
+db.<span class="func">serverStatus</span>()              <span class="comment">// server info &amp; metrics</span>
+db.<span class="func">version</span>()                   <span class="comment">// MongoDB version</span>
+db.users.<span class="func">countDocuments</span>()     <span class="comment">// count documents in collection</span>
+db.users.<span class="func">estimatedDocumentCount</span>() <span class="comment">// fast count</span></pre>
+
+      <h3>Best Practices</h3>
+      <ul>
+        <li><strong>Design schemas based on how your app queries data</strong> — not based on relationships alone.</li>
+        <li><strong>Embed</strong> data that is always accessed together; <strong>reference</strong> when data is shared or grows large.</li>
+        <li><strong>Create indexes only where needed</strong> — over-indexing slows writes and wastes memory.</li>
+        <li><strong>Always use projection</strong> — return only the fields your app needs.</li>
+        <li><strong>Use aggregation</strong> instead of multiple round-trips for complex data processing.</li>
+        <li><strong>Validate input</strong> at both the application level (Mongoose) and database level ($jsonSchema).</li>
+        <li><strong>Use transactions</strong> only when you truly need atomicity across multiple documents.</li>
+        <li><strong>Monitor with explain()</strong> and Atlas Performance Advisor for slow queries.</li>
+        <li><strong>Backup regularly</strong> and always test restores before you need them.</li>
+        <li><strong>Use environment variables</strong> for connection strings — never hardcode credentials.</li>
+      </ul>
+
+      <div class="info-box tip">
+        <strong>🎯 Quick Reference: Mongoose vs Native Driver</strong>
+        Use <strong>Mongoose</strong> for most Node.js apps — it gives you schemas, validation, hooks, and a cleaner API. Use the <strong>native driver</strong> only when you need maximum performance or very fine-grained control.
+      </div>
+
+      <h3>Learning Path</h3>
+      <div class="tag-list">
+        <span class="tag orange">1. Install MongoDB</span>
+        <span class="tag orange">2. Learn CRUD</span>
+        <span class="tag orange">3. Query Operators</span>
+        <span class="tag orange">4. Aggregation</span>
+        <span class="tag orange">5. Indexes</span>
+        <span class="tag orange">6. Mongoose</span>
+        <span class="tag orange">7. Atlas (Cloud)</span>
+        <span class="tag orange">8. Replication</span>
+        <span class="tag orange">9. Sharding</span>
+        <span class="tag orange">10. Production Best Practices</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  <p>MongoDB Complete Reference &nbsp;•&nbsp; Beginner to Advanced &nbsp;•&nbsp; <strong>Press Ctrl+P (or Cmd+P) → Save as PDF</strong></p>
+</footer>
+
+<script>
+  // Highlight TOC active link on scroll
+  const sections = document.querySelectorAll("section[id]");
+  const links    = document.querySelectorAll(".toc-sidebar a");
+
+  window.addEventListener("scroll", () => {
+    let current = "";
+    sections.forEach(sec => {
+      if (window.scrollY >= sec.offsetTop - 100) current = sec.id;
+    });
+    links.forEach(a => {
+      a.style.color = a.getAttribute("href") === `#${current}` ? "#10b981" : "";
+      a.style.borderLeftColor = a.getAttribute("href") === `#${current}` ? "#10b981" : "transparent";
+      a.style.background = a.getAttribute("href") === `#${current}` ? "rgba(16,185,129,0.07)" : "";
+    });
+  });
+</script>
+
+</body>
+</html>
